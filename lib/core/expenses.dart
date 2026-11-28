@@ -4,7 +4,6 @@ import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:printing/printing.dart';
-import 'ist.dart';
 import 'models.dart';
 import 'repo.dart';
 import 'ui.dart';

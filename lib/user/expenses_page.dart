@@ -4,7 +4,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import '../core/expenses.dart';
 import '../core/ist.dart';
-import '../core/models.dart';
 import '../core/repo.dart';
 import '../core/ui.dart';
 
@@ -87,7 +86,7 @@ class _ExpenseFormState extends State<ExpenseForm> {
       final x = await ImagePicker().pickImage(source: src, maxWidth: 1600, imageQuality: 70);
       if (x == null) return;
       final b = await x.readAsBytes();
-      if (b.length > maxFileBytes) return toast(context, 'Image is larger than 3 MB', error: true);
+      if (b.length > maxFileBytes) { if (mounted) toast(context, 'Image is larger than 3 MB', error: true); return; }
       setState(() => files.add(ExpFile(x.name, 'image', b)));
     } catch (e) {
       if (mounted) toast(context, 'Could not add image: ${friendlyError(e)}', error: true);
@@ -102,7 +101,7 @@ class _ExpenseFormState extends State<ExpenseForm> {
       if (f == null) return;
       final b = f.bytes;
       if (b == null) throw 'Could not read the file';
-      if (b.length > maxFileBytes) return toast(context, 'PDF is larger than 3 MB', error: true);
+      if (b.length > maxFileBytes) { if (mounted) toast(context, 'PDF is larger than 3 MB', error: true); return; }
       setState(() => files.add(ExpFile(f.name, 'pdf', b)));
     } catch (e) {
       if (mounted) toast(context, 'Could not add PDF: ${friendlyError(e)}', error: true);
