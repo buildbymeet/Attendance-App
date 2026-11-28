@@ -35,27 +35,20 @@ jobs:
       - uses: subosito/flutter-action@v2
         with: { channel: stable, cache: true }
       - run: flutter pub get
-      - name: Use Google's Maven Central mirror (avoids 429 rate limits)
+      - name: Make Gradle downloads more patient (429 rate limits)
         run: |
-          mkdir -p ~/.gradle/init.d
-          cat > ~/.gradle/init.d/mirror.gradle <<'EOF'
-          def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
-          beforeSettings { s ->
-            s.pluginManagement.repositories {
-              maven { url mirror }
-              gradlePluginPortal()
-            }
-          }
-          allprojects {
-            buildscript.repositories { maven { url mirror } }
-            repositories { maven { url mirror } }
-          }
+          mkdir -p ~/.gradle
+          cat >> ~/.gradle/gradle.properties <<'EOF'
+          systemProp.org.gradle.internal.repository.max.retries=8
+          systemProp.org.gradle.internal.repository.initial.backoff=2000
+          systemProp.org.gradle.internal.http.connectionTimeout=60000
+          systemProp.org.gradle.internal.http.socketTimeout=120000
           EOF
       - name: Build APK (retry on network errors)
         run: |
-          for i in 1 2 3; do
+          for i in 1 2 3 4 5; do
             flutter build apk --release && exit 0
-            echo "Attempt $i failed"; sleep $((i * 45))
+            echo "Attempt $i failed"; sleep $((i * 60))
           done
           exit 1
       - uses: actions/upload-artifact@v4
