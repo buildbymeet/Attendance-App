@@ -7,6 +7,7 @@ import '../core/models.dart';
 import '../core/repo.dart';
 import '../core/shared.dart';
 import '../core/ui.dart';
+import 'expenses_page.dart';
 
 class UserApp extends StatelessWidget {
   final AppStore store;
@@ -28,6 +29,7 @@ class UserApp extends StatelessWidget {
               NavItem('Punch Attendance', Icons.fingerprint, (go) => PunchPage(store: store)),
               NavItem('Attendance History', Icons.history, (go) => HistoryPage(store: store)),
               NavItem('Manual Requests', Icons.edit_calendar_outlined, (go) => RequestsPage(store: store)),
+              NavItem('Expenses', Icons.receipt_long_outlined, (go) => ExpensesPage(store: store)),
               NavItem('Holiday Calendar', Icons.celebration_outlined, (go) => HolidaysPage(store: store)),
               NavItem('Profile', Icons.person_outline, (go) => ProfilePage(store: store)),
             ],
@@ -122,7 +124,7 @@ class DashboardPage extends StatelessWidget {
         StatCard(Icons.pending_actions, 'Pending requests', '$pending', color: Colors.deepPurple, onTap: () => go(3)),
         StatCard(Icons.access_time, 'Hours this month', fmtDuration(total), color: Colors.indigo),
       ]),
-      SectionTitle('Upcoming holidays', trailing: TextButton(onPressed: () => go(4), child: const Text('View all'))),
+      SectionTitle('Upcoming holidays', trailing: TextButton(onPressed: () => go(5), child: const Text('View all'))),
       if (upcoming.isEmpty) const Card(child: Empty('No upcoming holidays', icon: Icons.event_busy_outlined)),
       for (final h in upcoming)
         Padding(

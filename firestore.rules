@@ -167,6 +167,32 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used', 'attendanceId']));
     }
 
+    // ---------- expenses (employee submits; only that employee and admins can read) ----------
+    match /expenses/{id} {
+      allow read: if isAdmin() || (signedIn() && (resource == null || resource.data.userId == request.auth.uid));
+      allow create: if isActive() && request.resource.data.userId == request.auth.uid
+        && request.resource.data.keys().hasOnly(['userId', 'userName', 'empCode', 'title', 'description', 'amount', 'date', 'attachments', 'createdAt'])
+        && request.resource.data.title is string && request.resource.data.title.size() >= 2 && request.resource.data.title.size() <= 120
+        && request.resource.data.description is string && request.resource.data.description.size() <= 2000
+        && request.resource.data.amount is number && request.resource.data.amount > 0 && request.resource.data.amount < 10000000
+        && request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.date <= istDate(request.time)
+        && request.resource.data.attachments is list && request.resource.data.attachments.size() <= 3
+        && request.resource.data.createdAt == request.time;
+      // immutable after submission (no update / delete)
+    }
+
+    // Attachment bytes (base64 chunks). Doc id = <uid>_<expenseId>_<file#>_<chunk#>.
+    match /expenseFiles/{id} {
+      allow read: if isAdmin() || (signedIn() && (resource == null || resource.data.userId == request.auth.uid));
+      allow create: if isActive() && request.resource.data.userId == request.auth.uid
+        && id.matches(request.auth.uid + '_.*')
+        && request.resource.data.keys().hasOnly(['userId', 'expenseId', 'data', 'createdAt'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() > 0 && request.resource.data.data.size() < 900000
+        && request.resource.data.createdAt == request.time;
+    }
+
     // ---------- audit log: append-only, admin only ----------
     match /auditLogs/{id} {
       allow read: if isAdmin();

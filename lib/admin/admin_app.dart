@@ -7,6 +7,7 @@ import '../core/repo.dart';
 import '../core/shared.dart';
 import '../core/ui.dart';
 import 'admin_more.dart';
+import 'expenses_admin.dart';
 import 'reports.dart';
 
 class AdminApp extends StatelessWidget {
@@ -26,6 +27,7 @@ class AdminApp extends StatelessWidget {
             NavItem('Employees', Icons.groups_outlined, (go) => EmployeesPage(store: store)),
             NavItem('Attendance Records', Icons.fact_check_outlined, (go) => RecordsPage(store: store)),
             NavItem('Approval Requests', Icons.approval_outlined, (go) => ApprovalsPage(store: store)),
+            NavItem('Expenses', Icons.receipt_long_outlined, (go) => AdminExpensesPage(store: store)),
             NavItem('Holiday Management', Icons.celebration_outlined, (go) => HolidayManagePage(store: store)),
             NavItem('Reports', Icons.bar_chart_outlined, (go) => ReportsPage(store: store)),
             NavItem('Settings', Icons.settings_outlined, (go) => AdminSettingsPage(store: store)),
@@ -78,7 +80,7 @@ class AdminDashboard extends StatelessWidget {
         StatCard(Icons.work_outline, 'Currently working', '$working', color: Colors.blue),
         StatCard(Icons.pending_actions, 'Pending requests', '${store.pendingReqs.length}', color: Colors.deepPurple, onTap: () => go(3)),
         StatCard(Icons.timer_outlined, "Working hours today", fmtDuration(total), color: Colors.teal),
-        StatCard(Icons.celebration_outlined, 'Upcoming holidays', '${store.holidays.where((h) => h.date.compareTo(today) >= 0).length}', color: Colors.purple, onTap: () => go(4)),
+        StatCard(Icons.celebration_outlined, 'Upcoming holidays', '${store.holidays.where((h) => h.date.compareTo(today) >= 0).length}', color: Colors.purple, onTap: () => go(5)),
       ]),
       SectionTitle('Currently working'),
       if (workingNow.isEmpty) const Card(child: Empty('Nobody is checked in right now')),

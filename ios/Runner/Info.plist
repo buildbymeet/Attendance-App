@@ -4,6 +4,8 @@
 <dict>
 	<key>NSCameraUsageDescription</key>
 	<string>The camera is used to take a live selfie when you check in or out. It is never used in the background.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose receipt or bill images to attach to an expense.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Your location is captured once when you check in or out to verify where attendance was marked. It is not tracked in the background.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>

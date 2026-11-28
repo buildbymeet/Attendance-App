@@ -116,6 +116,30 @@ await t('employee reads holidays', assertSucceeds(getDocs(collection(U1, 'holida
 await t('anon denied', assertFails(getDocs(collection(anon, 'holidays'))));
 await t('employee cancels pending request', assertSucceeds((async () => { const r = await rq(U1, 'U1'); await deleteDoc(doc(U1, 'requests/' + r.id)); })()));
 
+// ---- expenses
+const exp = (uid, over = {}) => ({ userId: uid, userName: 'x', empCode: 'E', title: 'Taxi', description: 'client visit', amount: 250, date: today, attachments: [{ name: 'a.pdf', type: 'pdf', size: 5, fileId: 'f_0', chunks: 1 }], createdAt: serverTimestamp(), ...over });
+const chunk = (uid, id, over = {}) => setDoc(doc(U1, 'expenseFiles/' + uid + '_' + id), { userId: uid, expenseId: 'e', data: 'abc', createdAt: serverTimestamp(), ...over });
+await t('employee uploads attachment chunk', assertSucceeds(chunk('U1', 'e1_0_0')));
+await t('chunk with other uid prefix denied', assertFails(chunk('U2', 'e1_0_1', { userId: 'U1' })));
+await t('chunk claiming other user denied', assertFails(chunk('U1', 'e1_0_2', { userId: 'U2' })));
+await t('oversized chunk denied', assertFails(chunk('U1', 'e1_0_3', { data: 'x'.repeat(950000) })));
+await t('employee submits expense', assertSucceeds(addDoc(collection(U1, 'expenses'), exp('U1'))));
+await t('expense as another user denied', assertFails(addDoc(collection(U1, 'expenses'), exp('U2'))));
+await t('expense zero amount denied', assertFails(addDoc(collection(U1, 'expenses'), exp('U1', { amount: 0 }))));
+await t('expense future date denied', assertFails(addDoc(collection(U1, 'expenses'), exp('U1', { date: key(new Date(ist.getTime() + 3 * 86400000)) }))));
+await t('expense >3 attachments denied', assertFails(addDoc(collection(U1, 'expenses'), exp('U1', { attachments: [1, 2, 3, 4] }))));
+await t('inactive user expense denied', assertFails(addDoc(collection(U3, 'expenses'), exp('U3'))));
+const eid = (await addDoc(collection(U1, 'expenses'), exp('U1'))).id;
+await t('admin lists all expenses', assertSucceeds(getDocs(query(collection(A, 'expenses')))));
+await t('employee lists own expenses', assertSucceeds(getDocs(query(collection(U1, 'expenses'), where('userId', '==', 'U1')))));
+await t('employee cannot list all expenses', assertFails(getDocs(collection(U1, 'expenses'))));
+await t('other employee cannot read expense', assertFails(getDoc(doc(U2, 'expenses/' + eid))));
+await t('other employee cannot read attachment', assertFails(getDoc(doc(U2, 'expenseFiles/U1_e1_0_0'))));
+await t('admin reads attachment', assertSucceeds(getDoc(doc(A, 'expenseFiles/U1_e1_0_0'))));
+await t('owner reads attachment', assertSucceeds(getDoc(doc(U1, 'expenseFiles/U1_e1_0_0'))));
+await t('employee cannot edit expense', assertFails(updateDoc(doc(U1, 'expenses/' + eid), { amount: 1 })));
+await t('employee cannot delete expense', assertFails(deleteDoc(doc(U1, 'expenses/' + eid))));
+
 console.log(`\n${pass} passed, ${fail} failed`);
 await env.cleanup();
 process.exit(fail ? 1 : 0);
