@@ -1,4 +1,4 @@
-import 'package:file_picker/file_picker.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -96,11 +96,10 @@ class _ExpenseFormState extends State<ExpenseForm> {
   Future<void> addPdf() async {
     if (files.length >= maxFiles) return toast(context, 'Maximum $maxFiles attachments', error: true);
     try {
-      final r = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: const ['pdf'], withData: true);
-      final f = r?.files.firstOrNull;
+      const group = XTypeGroup(label: 'PDF', extensions: ['pdf'], mimeTypes: ['application/pdf'], uniformTypeIdentifiers: ['com.adobe.pdf']);
+      final f = await openFile(acceptedTypeGroups: const [group]);
       if (f == null) return;
-      final b = f.bytes;
-      if (b == null) throw 'Could not read the file';
+      final b = await f.readAsBytes();
       if (b.length > maxFileBytes) { if (mounted) toast(context, 'PDF is larger than 3 MB', error: true); return; }
       setState(() => files.add(ExpFile(f.name, 'pdf', b)));
     } catch (e) {
